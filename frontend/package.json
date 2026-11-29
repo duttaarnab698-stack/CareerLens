@@ -1,0 +1,1 @@
+{"name":"careerlens-dashboard","private":true,"type":"module","scripts":{"build":"vite build","dev":"vite"},"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0","plotly.js-basic-dist-min":"^3.0.0","vite":"^7.0.0"}}
