@@ -2,6 +2,10 @@
 
 *See beyond the job market.*
 
+**[Open the Live Demo](https://careerlens-xwdq.onrender.com/)** · [![Deployed on Render](https://img.shields.io/badge/Deployment-Render-43536B)](https://careerlens-xwdq.onrender.com/)
+
+The demo explores **historical Naukri advertisements from 2015–2017**, adapted from PromptCloud under CC BY-NC-SA 4.0. Render’s free service sleeps after 15 minutes without inbound traffic. Allow about a minute for the first visit to wake it. You can preview the dashboard screenshots below while it starts. [Dataset attribution](data/processed/DATA-LICENSE.md) · [Render free-tier details](https://render.com/docs/free#spinning-down-on-idle)
+
 CareerLens uses **Python, Pandas and PostgreSQL** to study 22,000 historical Naukri job advertisements. It explores what employers advertised, which skills appeared together within a role, and where the evidence is strong enough to compare pay. An interactive dashboard and a lightweight skill matcher let readers explore the same records.
 
 **Start with the analysis.** The executed notebook pairs charts with business interpretations. The SQL script answers five questions independently from the cleaned data. [Exploratory analysis](notebooks/03_exploratory_data_analysis.ipynb) · [SQL queries](sql/02_analysis.sql) · [Dashboard screenshots](#dashboard-screenshots)
@@ -31,7 +35,7 @@ The project has three objectives:
 
 ## Dataset and preprocessing
 
-The raw CSV contains **22,000 rows and 14 columns**. Dated advertisements span **24 January 2015 through 11 January 2017**. The raw and processed CSVs are kept locally. [PromptCloud’s Jobs on Naukri.com dataset](https://www.kaggle.com/datasets/PromptCloudHQ/jobs-on-naukricom)
+The raw CSV contains **22,000 rows and 14 columns**. Dated advertisements span **24 January 2015 through 11 January 2017**. The raw and processed CSVs are kept locally. [PromptCloud’s Jobs on Naukri.com dataset](https://www.kaggle.com/datasets/PromptCloudHQ/jobs-on-naukricom/data)
 
 | Cleaning decision | Result and analytical use |
 | --- | --- |
@@ -87,6 +91,15 @@ Coverage describes overlap with a role profile. Similarity describes overlap wit
 **Market overview** shows historical posting activity, geographic concentration and experience requirements.
 
 ![CareerLens overview with posting counts, a monthly trend and insights for the historical archive](docs/screenshots/overview.png)
+
+<details>
+<summary>View salary analysis for Data Analyst postings</summary>
+
+Only nine of the 30 historical Data Analyst postings disclosed comparable annual bands. Their median advertised midpoint was ₹6.5 lakh.
+
+![CareerLens salary dashboard filtered to Data Analyst, showing pay-band coverage, the distribution of midpoints and experience-level comparisons](docs/screenshots/salary-analysis.png)
+
+</details>
 
 <details>
 <summary>View the Skill Gap Analyzer</summary>
@@ -197,7 +210,7 @@ To refresh the snapshot after rerunning the cleaning notebook, run this from the
 python -c "import pandas as pd; from backend.main import ROOT, RUNTIME_COLUMNS; d = ROOT / 'data/processed'; pd.read_csv(d / 'cleaned_jobs.csv', usecols=RUNTIME_COLUMNS, dtype=str, keep_default_na=False)[RUNTIME_COLUMNS].to_csv(d / 'dashboard_jobs.csv.gz', index=False, lineterminator=chr(10), compression={'method':'gzip','mtime':0})"
 ```
 
-After deploy, check the assigned service URL at `/api/stats` for 21,999 postings, refresh `/#jobs`, and submit SQL, Excel and Python on `/#gap` for the Data Analyst profile. The historical snapshot produces 30% coverage. Free Render instances can take time to wake after inactivity. [Render free services](https://render.com/docs/free)
+To reproduce the demo, open the job explorer, select Data Analyst, and enable **Fresher eligible** to find the two qualifying postings. In the skill gap analyzer, a Data Analyst profile with SQL, Excel and Python covers three of the ten profile skills (30%). [Job Explorer](https://careerlens-xwdq.onrender.com/#jobs) · [Skill Gap Analyzer](https://careerlens-xwdq.onrender.com/#gap)
 
 ## Dataset limitations
 
