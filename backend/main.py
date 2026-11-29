@@ -15,16 +15,19 @@ from sklearn.metrics.pairwise import cosine_similarity
 from .skills import TARGETS, candidate_skills
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_COLUMNS = ["unique_id", "company", "industry", "job_title", "title_key",
+                   "role_family", "primary_location", "min_years", "max_years",
+                   "post_date", "salary_mid_inr", "extracted_skills"]
 app = FastAPI(title="CareerLens", description="AI-Powered Job Market & Skill Gap Analytics. See beyond the job market.", version="1.0")
 
 @lru_cache(maxsize=1)
 def dataset():
     path = ROOT / "data/processed/cleaned_jobs.csv"
     if not path.exists():
-        raise HTTPException(503, "Run notebook 02 to generate cleaned_jobs.csv.")
-    return pd.read_csv(path, usecols=["unique_id", "company", "industry", "job_title", "title_key",
-        "role_family", "primary_location", "min_years", "max_years", "post_date",
-        "salary_mid_inr", "extracted_skills"]).assign(
+        path = ROOT / "data/processed/dashboard_jobs.csv.gz"
+    if not path.is_file():
+        raise HTTPException(503, "Missing dashboard dataset. Restore the runtime snapshot or run notebook 02.")
+    return pd.read_csv(path, usecols=RUNTIME_COLUMNS).assign(
             extracted_skills=lambda d: d.extracted_skills.fillna(""))
 
 def subset(role, location=""):

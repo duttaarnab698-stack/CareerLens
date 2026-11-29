@@ -159,6 +159,46 @@ psql -U postgres -d job_market -f sql/01_load.sql
 psql -U postgres -d job_market -f sql/02_analysis.sql
 ```
 
+## Deploy on Render
+
+CareerLens runs as one native Python web service. Vite builds the React assets into `frontend/dist`, which FastAPI serves alongside the seven `/api/` endpoints. The six page links use hash routing, so refreshing a URL such as `/#jobs` requests the same HTML entry point. PostgreSQL is only used for the standalone SQL exercises.
+
+**Blueprint setup.** In Render, select **New → Blueprint**, connect the GitHub repository, select `main`, and apply the [Blueprint](render.yaml). It requests one free web service. For manual setup choose **Web Service → Python**, leave Root Directory empty, select the Free instance, and use these commands from the repository root.
+
+**Build command**
+
+```bash
+python -m pip install -r requirements-web.txt && npm --prefix frontend ci && npm --prefix frontend run build && python -c "from backend.main import dataset; assert len(dataset()) > 0"
+```
+
+**Start command**
+
+```bash
+python -m uvicorn backend.main:app --host 0.0.0.0 --port "$PORT" --workers 1
+```
+
+| Setting | Value | Purpose |
+| --- | --- | --- |
+| `PYTHON_VERSION` | `3.12.3` | Python version used for the Linux production check |
+| `NODE_VERSION` | `22.22.0` | Satisfies the locked Vite build's Node 22.12+ requirement |
+| `OPENBLAS_NUM_THREADS` | `1` | Limits numerical-library thread overhead |
+| `PORT` | Supplied by Render | Uvicorn binds the assigned public service port |
+| Health check path | `/api/stats` | Exercises the dataset as well as the application |
+
+Render needs no database credentials or API keys for this configuration. One worker shares a single cached Pandas frame across requests. The web dependency file omits Jupyter and notebook plotting packages. [Render port binding](https://render.com/docs/web-services#port-binding) · [Python versions](https://render.com/docs/python-version) · [Node versions](https://render.com/docs/node-version)
+
+**Data availability and license.** The full raw and cleaned CSVs are Git-ignored. The repository includes a compressed, 12-column runtime projection of all 21,999 cleaned postings. FastAPI uses the full cleaned CSV when available locally and otherwise reads the tracked snapshot. It loads the data on the server, outside the static asset directory. The public portfolio uses PromptCloud’s dataset under its noncommercial, attribution and share-alike terms. The adapted data carries the same license. [Data attribution and license](data/processed/DATA-LICENSE.md)
+
+**Local production check.** On Ubuntu 24.04 (x86-64), the built service answered all seven API routes using only the compressed snapshot. One Uvicorn worker reached approximately 180 MiB peak resident memory during sequential requests, including skill matching. Concurrent requests and large PDF uploads can use additional memory. This measurement is from a local smoke test.
+
+To refresh the snapshot after rerunning the cleaning notebook, run this from the repository root in the project Python environment, then include the resulting gzip file with the deployment:
+
+```sh
+python -c "import pandas as pd; from backend.main import ROOT, RUNTIME_COLUMNS; d = ROOT / 'data/processed'; pd.read_csv(d / 'cleaned_jobs.csv', usecols=RUNTIME_COLUMNS, dtype=str, keep_default_na=False)[RUNTIME_COLUMNS].to_csv(d / 'dashboard_jobs.csv.gz', index=False, lineterminator=chr(10), compression={'method':'gzip','mtime':0})"
+```
+
+After deploy, check the assigned service URL at `/api/stats` for 21,999 postings, refresh `/#jobs`, and submit SQL, Excel and Python on `/#gap` for the Data Analyst profile. The historical snapshot produces 30% coverage. Free Render instances can take time to wake after inactivity. [Render free services](https://render.com/docs/free)
+
 ## Dataset limitations
 
 - The archive describes **historical advertisements from 2015–2017**. Its coverage varies by month and employer. It cannot establish current vacancies, market share or actual hires.

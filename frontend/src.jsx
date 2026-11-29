@@ -78,7 +78,7 @@ function App(){
       {slug==='skills'&&<Skills d={data.skills} role={role}/>}
       {slug==='salary'&&<Salary p={data.salary}/>}
       {slug==='gap'&&<Gap roles={data.stats.roles}/>}</>}
-    <footer><strong>CareerLens</strong> · AI-Powered Job Market &amp; Skill Gap Analytics<br/>Naukri historical job advertisements · 2015–2017</footer></main></>
+    <footer><strong>CareerLens</strong> · AI-Powered Job Market &amp; Skill Gap Analytics<br/>2015–2017 data adapted from <a href="https://www.kaggle.com/datasets/PromptCloudHQ/jobs-on-naukricom">PromptCloud’s Jobs on Naukri.com</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></footer></main></>
 }
 createRoot(document.getElementById('root')).render(<App/>)
 

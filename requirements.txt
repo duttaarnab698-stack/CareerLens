@@ -1,12 +1,6 @@
-pandas>=2.2,<4
-numpy>=1.26,<3
+-r requirements-web.txt
 matplotlib>=3.8,<4
 seaborn>=0.13,<1
-scikit-learn>=1.5,<2
-fastapi>=0.115,<1
-uvicorn>=0.30,<1
-python-multipart>=0.0.18,<1
-pypdf>=5,<8
 jupyterlab>=4,<5
 nbconvert>=7,<8
 ipykernel>=6,<8

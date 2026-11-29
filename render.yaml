@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: careerlens
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements-web.txt && npm --prefix frontend ci && npm --prefix frontend run build && python -c "from backend.main import dataset; assert len(dataset()) > 0"
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port "$PORT" --workers 1
+    healthCheckPath: /api/stats
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
