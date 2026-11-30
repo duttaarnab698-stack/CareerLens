@@ -2,7 +2,7 @@
 
 *See beyond the job market.*
 
-**[Open the Live Demo](https://careerlens-xwdq.onrender.com/)** · [![Deployed on Render](https://img.shields.io/badge/Deployment-Render-43536B)](https://careerlens-xwdq.onrender.com/)
+**[Open the Live Demo](https://careerlens-fawn.vercel.app/)** · [![Vercel frontend and Render API](https://img.shields.io/badge/Deployment-Vercel%20%2B%20Render-43536B)](https://careerlens-fawn.vercel.app/)
 
 The demo explores **historical Naukri advertisements from 2015–2017**, adapted from PromptCloud under CC BY-NC-SA 4.0. Render’s free service sleeps after 15 minutes without inbound traffic. Allow about a minute for the first visit to wake it. You can preview the dashboard screenshots below while it starts. [Dataset attribution](data/processed/DATA-LICENSE.md) · [Render free-tier details](https://render.com/docs/free#spinning-down-on-idle)
 
@@ -191,16 +191,16 @@ On the **existing** Render service, set `CORS_ALLOWED_ORIGINS=https://careerlens
 
 **Migration order.** Deploy CORS support first while Render still serves the dashboard. Verify all six Vercel routes, the salary filters, and a synthetic PDF match against the Render API. Only then apply the Python-only Render build and switch the public demo link. A manually configured Render service needs the same settings in its dashboard as the Blueprint.
 
-### Render settings during migration
+### Backend-only Render settings
 
-CareerLens runs as one native Python web service. Vite builds the React assets into `frontend/dist`, which FastAPI serves alongside the seven `/api/` endpoints. The six page links use hash routing, so refreshing a URL such as `/#jobs` requests the same HTML entry point. PostgreSQL is only used for the standalone SQL exercises.
+Render serves the seven `/api/` endpoints. Set `FRONTEND_URL=https://careerlens-fawn.vercel.app` to redirect visitors using the original Render homepage to Vercel. The six page links use hash routing, so refreshing a URL such as `/#jobs` requests the same HTML entry point. PostgreSQL is only used for the standalone SQL exercises.
 
 Use the existing free Python web service on `main`, leave Root Directory empty and run the commands below from the repository root. [Render Blueprint](render.yaml)
 
 **Build command**
 
 ```bash
-python -m pip install -r requirements-web.txt && npm --prefix frontend ci && npm --prefix frontend run build && python -c "from backend.main import dataset; assert len(dataset()) > 0"
+python -m pip install -r requirements-web.txt && python -c "from backend.main import dataset; assert len(dataset()) > 0"
 ```
 
 **Start command**
@@ -212,7 +212,8 @@ python -m uvicorn backend.main:app --host 0.0.0.0 --port "$PORT" --workers 1
 | Setting | Value | Purpose |
 | --- | --- | --- |
 | `PYTHON_VERSION` | `3.12.3` | Python version used for the Linux production check |
-| `NODE_VERSION` | `22.22.0` | Satisfies the locked Vite build's Node 22.12+ requirement |
+| `FRONTEND_URL` | `https://careerlens-fawn.vercel.app` | Redirect the original public link |
+| `CORS_ALLOWED_ORIGINS` | `https://careerlens-fawn.vercel.app` | Allow requests from the production frontend |
 | `OPENBLAS_NUM_THREADS` | `1` | Limits numerical-library thread overhead |
 | `PORT` | Supplied by Render | Uvicorn binds the assigned public service port |
 | Health check path | `/api/stats` | Exercises the dataset as well as the application |
@@ -229,7 +230,7 @@ To refresh the snapshot after rerunning the cleaning notebook, run this from the
 python -c "import pandas as pd; from backend.main import ROOT, RUNTIME_COLUMNS; d = ROOT / 'data/processed'; pd.read_csv(d / 'cleaned_jobs.csv', usecols=RUNTIME_COLUMNS, dtype=str, keep_default_na=False)[RUNTIME_COLUMNS].to_csv(d / 'dashboard_jobs.csv.gz', index=False, lineterminator=chr(10), compression={'method':'gzip','mtime':0})"
 ```
 
-To reproduce the demo, open the job explorer, select Data Analyst, and enable **Fresher eligible** to find the two qualifying postings. In the skill gap analyzer, a Data Analyst profile with SQL, Excel and Python covers three of the ten profile skills (30%). [Job Explorer](https://careerlens-xwdq.onrender.com/#jobs) · [Skill Gap Analyzer](https://careerlens-xwdq.onrender.com/#gap)
+To reproduce the demo, open the job explorer, select Data Analyst, and enable **Fresher eligible** to find the two qualifying postings. In the skill gap analyzer, a Data Analyst profile with SQL, Excel and Python covers three of the ten profile skills (30%). [Job Explorer](https://careerlens-fawn.vercel.app/#jobs) · [Skill Gap Analyzer](https://careerlens-fawn.vercel.app/#gap)
 
 ## Dataset limitations
 

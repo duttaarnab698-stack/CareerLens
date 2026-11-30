@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -159,6 +160,11 @@ def recommendations(role: str, skills: str):
     return matching(role, candidate_skills(skills))["recommendations"]
 
 dist = ROOT / "frontend/dist"
-if dist.is_dir():
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_url:
+    @app.get("/", include_in_schema=False)
+    def dashboard():
+        return RedirectResponse(frontend_url + "/", status_code=307)
+elif dist.is_dir():
     app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
 
