@@ -172,11 +172,30 @@ psql -U postgres -d job_market -f sql/01_load.sql
 psql -U postgres -d job_market -f sql/02_analysis.sql
 ```
 
-## Deploy on Render
+## Deploy the Vercel frontend and Render API
+
+Both deployments use this repository and the `main` branch. The Vercel project is `careerlens` with the production origin `https://careerlens-fawn.vercel.app`. The API stays at `https://careerlens-xwdq.onrender.com`.
+
+| Vercel setting | Value |
+| --- | --- |
+| Root Directory / framework | `frontend` / Vite |
+| Install / build / output | `npm ci` / `npm run build` / `dist` |
+| Node.js | 26.x |
+| Production and Preview build variable | `VITE_API_BASE_URL=https://careerlens-xwdq.onrender.com` |
+
+Vite embeds the public API origin at build time. Use the origin without `/api`. Redeploy the frontend after changing it. Hash links such as `/#jobs` and `/#gap` work on refresh without a rewrite.
+
+On the **existing** Render service, set `CORS_ALLOWED_ORIGINS=https://careerlens-fawn.vercel.app`. For a specific preview or custom domain, append its exact HTTPS origin separated by a comma. Unlisted origins cannot read API responses from browser JavaScript. Keep the variable empty when only using same-origin access locally. [Frontend environment example](frontend/.env.example) · [Backend environment example](backend/.env.example)
+
+**Local development.** Leave `VITE_API_BASE_URL` empty to use the existing Vite proxy. To exercise separate origins, create `frontend/.env.local` with `VITE_API_BASE_URL=http://127.0.0.1:8000`, set `$env:CORS_ALLOWED_ORIGINS='http://127.0.0.1:5173'` in the backend PowerShell terminal, and restart both processes. Open `http://127.0.0.1:5173`.
+
+**Migration order.** Deploy CORS support first while Render still serves the dashboard. Verify all six Vercel routes, the salary filters, and a synthetic PDF match against the Render API. Only then apply the Python-only Render build and switch the public demo link. A manually configured Render service needs the same settings in its dashboard as the Blueprint.
+
+### Render settings during migration
 
 CareerLens runs as one native Python web service. Vite builds the React assets into `frontend/dist`, which FastAPI serves alongside the seven `/api/` endpoints. The six page links use hash routing, so refreshing a URL such as `/#jobs` requests the same HTML entry point. PostgreSQL is only used for the standalone SQL exercises.
 
-**Blueprint setup.** In Render, select **New → Blueprint**, connect the GitHub repository, select `main`, and apply the [Blueprint](render.yaml). It requests one free web service. For manual setup choose **Web Service → Python**, leave Root Directory empty, select the Free instance, and use these commands from the repository root.
+Use the existing free Python web service on `main`, leave Root Directory empty and run the commands below from the repository root. [Render Blueprint](render.yaml)
 
 **Build command**
 

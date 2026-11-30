@@ -3,8 +3,10 @@ import Plotly from 'plotly.js-basic-dist-min'
 
 export const number = value => value == null ? '—' : value.toLocaleString('en-IN')
 export const share = (value,total) => total ? (100*value/total).toFixed(1)+'%' : '—'
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '')
+
 export async function request(url, options){
-  const response=await fetch(url,options)
+  const response=await fetch(apiBaseUrl + url,options)
   const data=await response.json()
   if(!response.ok) throw Error(typeof data.detail==='string'?data.detail:'Unable to load these records.')
   return data

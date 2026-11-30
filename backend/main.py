@@ -2,11 +2,13 @@
 from collections import Counter
 from functools import lru_cache
 from io import BytesIO
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -19,6 +21,15 @@ RUNTIME_COLUMNS = ["unique_id", "company", "industry", "job_title", "title_key",
                    "role_family", "primary_location", "min_years", "max_years",
                    "post_date", "salary_mid_inr", "extracted_skills"]
 app = FastAPI(title="CareerLens", description="AI-Powered Job Market & Skill Gap Analytics. See beyond the job market.", version="1.0")
+
+origins = [value.strip().rstrip("/") for value in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if value.strip()]
+if any("*" in origin for origin in origins):
+    raise ValueError("CORS_ALLOWED_ORIGINS requires explicit frontend origins.")
+if origins:
+    app.add_middleware(
+        CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"], allow_credentials=False,
+    )
 
 @lru_cache(maxsize=1)
 def dataset():
